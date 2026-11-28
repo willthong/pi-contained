@@ -3,6 +3,9 @@ services:
     build: .
     # No ports are published: Paseo reaches the apps through its outbound-only
     # relay, and the daemon itself binds loopback inside the container.
+    # pi-markdown-preview's browser server does the same (127.0.0.1, random
+    # port, Host/Origin checked against it), so a ports: mapping here would
+    # not reach it. See the README's "Markdown preview" section.
     stop_grace_period: 20s
     environment:
       - GH_TOKEN=${GH_TOKEN:-}
