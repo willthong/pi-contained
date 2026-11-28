@@ -93,9 +93,8 @@ PASEO_HOME="${PASEO_HOME:-$HOME/.paseo}"
 if [ "$PASEO_DISABLED" = "1" ] || [ "$PASEO_DISABLED" = "true" ] || [ "$PASEO_DISABLED" = "yes" ]; then
     echo "Paseo disabled (PASEO_DISABLED=$PASEO_DISABLED)"
 else
-    # Bind to loopback by default. Paseo's relay is outbound-only, so the
-    # mobile/desktop apps do not need a published port.
-    PASEO_LISTEN="${PASEO_LISTEN:-127.0.0.1:6767}"
+    # Bind to web UI. Requires Docker Container.
+    PASEO_LISTEN="${PASEO_LISTEN:-0.0.0.0:6767}"
 
     # Local speech/dictation download large models on first run; default off.
     PASEO_DICTATION_ENABLED="${PASEO_DICTATION_ENABLED:-false}"
