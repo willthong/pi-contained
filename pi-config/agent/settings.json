@@ -1,7 +1,6 @@
 {
   "packages": [
     "https://github.com/willthong/agent-skills",
-    "npm:@kivlor/pi-ask-user@0.1.2",
-    "npm:pi-markdown-preview@0.28.0"
+    "npm:@kivlor/pi-ask-user@0.1.2"
   ]
 }

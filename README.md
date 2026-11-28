@@ -101,28 +101,3 @@ Keep skills in their own git repository (a `skills/` directory of `SKILL.md` fol
 `pi-config/agent/settings.json` also installs [`@kivlor/pi-ask-user`](https://www.npmjs.com/package/@kivlor/pi-ask-user) pinned to `0.1.2`, which registers an `ask_user` tool. The model uses it to pause and ask one focused question through Pi's dialog UI, including over Paseo's RPC transport. In non-interactive runs (`json`/`print`) the tool returns immediately and the model proceeds on its own judgment instead of blocking.
 
 The package is pinned because it executes inside the Pi process and an unversioned npm source would track whatever the maintainer publishes next. Bump the pin deliberately after reviewing the new release.
-
-## Markdown preview
-
-[`pi-markdown-preview`](https://pi.dev/packages/pi-markdown-preview) is pinned at `0.28.0` in `pi-config/agent/settings.json`. It adds `/preview`, `/preview-browser`, `/preview-pdf` and a `preview_export` tool for rendering Markdown, LaTeX, diffs and code.
-
-The image installs `pandoc-cli` (Alpine's Pandoc package, which provides `/usr/bin/pandoc`), because the extension shells out to Pandoc for every render. What that buys in this container:
-
-| Feature | Works? | Why |
-|---|---|---|
-| `preview_export` to `html` | Yes | Pandoc only |
-| `/preview` (terminal image) | No | Needs a Chromium binary; none is installed |
-| `preview_export` to `png` | No | Same |
-| `/preview --pdf`, `/preview-pdf` | No | Needs a LaTeX engine (`texlive`, ~1 GB); not installed |
-| `/preview-browser` | Only from inside the container | Server binds `127.0.0.1` on a random port |
-
-To enable the image and PNG paths, add `chromium` to the `apk add` line in the `Dockerfile` and rebuild (~290 MB). PDF export additionally needs `texlive` and an engine such as `xelatex`. Mermaid diagrams load from jsDelivr/unpkg on first use, so they need outbound network access.
-
-### Why not publish a port for the browser preview
-
-The preview server listens on `127.0.0.1` with a kernel-assigned port (`listen(0, "127.0.0.1")`), and rejects requests whose `Host`/`Origin` headers are not `127.0.0.1:<that port>`. A `ports:` mapping forwards to the container's external interface, not to its loopback, so it cannot reach the server at all, and the port number is unknown until the watcher starts. Leave the compose file portless and get rendered output out of the container instead, either:
-
-- with the `preview_export` tool writing HTML into a mounted path such as `/root/projects`, or
-- by taking rendered files from the preview cache, which is `~/.pi/cache/markdown-preview/` inside the container and therefore `./pi-config/cache/markdown-preview/` on the host.
-
-The token in a preview URL is dropped from the address bar after the first load, so a copied address bar URL does not open in another browser; use the page's **Copy link** instead.
