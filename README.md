@@ -98,6 +98,10 @@ Keep skills in their own git repository (a `skills/` directory of `SKILL.md` fol
 
 ### Asking the user questions
 
-`pi-config/agent/settings.json` also installs [`@kivlor/pi-ask-user`](https://www.npmjs.com/package/@kivlor/pi-ask-user) pinned to `0.1.2`, which registers an `ask_user` tool. The model uses it to pause and ask one focused question through Pi's dialog UI, including over Paseo's RPC transport. In non-interactive runs (`json`/`print`) the tool returns immediately and the model proceeds on its own judgment instead of blocking.
+`pi-config/agent/settings.json` also installs [`@fitchmultz/pi-ask-question`](https://www.npmjs.com/package/@fitchmultz/pi-ask-question) pinned to `0.6.24`. It registers an `ask_question` tool (this replaces the earlier `@kivlor/pi-ask-user`, which registered `ask_user`), so the model can stop and put one or more clarifying questions to you instead of guessing. Each question carries optional choices with the model's recommendation first, plus an automatically added free-text answer.
+
+In the terminal the tool opens a keyboard-driven form. Over Paseo's RPC transport the same question set goes through Pi's native `select`/`input` dialogs one question at a time, because RPC clients get no custom TUI components. A call you leave alone returns an AFK reply after ten minutes rather than blocking the run forever. In `json`/`print` runs and other sessions without a dialog UI the extension hides the tool, so the model asks in its reply instead.
+
+The extension also adds a `/grill-me` toggle (`/grill-me on|off|status`). With it on, the model pressure-tests a request with `ask_question` before implementing, one blocking question at a time and with its own suggestion first. The setting is stored on the session branch and survives `/reload`; the `grill-mode` footer indicator only appears in the terminal, not under Paseo.
 
 The package is pinned because it executes inside the Pi process and an unversioned npm source would track whatever the maintainer publishes next. Bump the pin deliberately after reviewing the new release.
